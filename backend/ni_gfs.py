@@ -114,16 +114,38 @@ def wind_vectors(lat,lon,u,v,step=7,level=250):
       "u":np.round(u[::step,::step],2).tolist(),"v":np.round(v[::step,::step],2).tolist(),"units":"m/s","level_hpa":250} if level==250 else {"lat":np.round(lat[::step],3).tolist(),"lon":np.round(lon[::step],3).tolist(),"u":np.round(u[::step,::step],2).tolist(),"v":np.round(v[::step,::step],2).tolist(),"units":"m/s","height_m":10}
 
 def pressure_centers(lat,lon,z):
-    # Avoid duplicate pressure centers by comparing in a broad local neighborhood.
+    # Preserve the original extrema detection; suppress only weak nearby duplicates.
     sm=np.asarray(z)
     maxima=(sm==maximum_filter(sm,size=41,mode="nearest")) & (sm>=1020)
     minima=(sm==minimum_filter(sm,size=41,mode="nearest")) & (sm<=1005)
     feats=[]
-    for mask,typ in [(maxima,"high"),(minima,"low")]:
-        for y,x in np.argwhere(mask):
-            if y<20 or x<20 or y>=len(lat)-20 or x>=len(lon)-20:continue
-            feats.append({"type":"Feature","properties":{"type":typ,"pressure_hpa":round(float(sm[y,x]),1)},
-              "geometry":{"type":"Point","coordinates":[round(float(lon[x]),3),round(float(lat[y]),3)]}})
+    for mask,typ,sign in [(maxima,"high",1),(minima,"low",-1)]:
+        candidates=[(int(y),int(x)) for y,x in np.argwhere(mask)
+                    if 20<=y<len(lat)-20 and 20<=x<len(lon)-20]
+        candidates.sort(key=lambda p: -sign*float(sm[p]))
+        accepted=[]
+        for y,x in candidates:
+            duplicate=False
+            for yy,xx in accepted:
+                a,b=np.radians([lat[y],lat[yy]])
+                dl=np.radians(float(lon[x]-lon[xx]))
+                h=np.sin((a-b)/2)**2+np.cos(a)*np.cos(b)*np.sin(dl/2)**2
+                distance=6371*2*np.arcsin(np.sqrt(np.clip(h,0,1)))
+                if distance>800:
+                    continue
+                # Straight-line saddle proxy: retain distinct extrema if the
+                # intervening pressure excursion reaches at least 2 hPa.
+                n=max(abs(y-yy),abs(x-xx))+1
+                ys=np.rint(np.linspace(y,yy,n)).astype(int)
+                xs=np.rint(np.linspace(x,xx,n)).astype(int)
+                prominence=sign*float(sm[y,x])-float(np.min(sign*sm[ys,xs]))
+                if prominence<2.0:
+                    duplicate=True
+                    break
+            if not duplicate:
+                accepted.append((y,x))
+                feats.append({"type":"Feature","properties":{"type":typ,"pressure_hpa":round(float(sm[y,x]),1)},
+                  "geometry":{"type":"Point","coordinates":[round(float(lon[x]),3),round(float(lat[y]),3)]}})
     return {"type":"FeatureCollection","features":feats[:60]}
 
 def cycle_candidates():
