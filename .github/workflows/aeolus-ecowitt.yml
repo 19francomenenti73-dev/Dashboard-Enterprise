@@ -1,0 +1,34 @@
+name: AEOLUS Ecowitt
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: aeolus-ecowitt
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire observations
+        env:
+          ECOWITT_TS_API_KEY: ${{ secrets.ECOWITT_TS_API_KEY }}
+          ECOWITT_TS_APPLICATION_KEY: ${{ secrets.ECOWITT_TS_APPLICATION_KEY }}
+          ECOWITT_TS_MAC: ${{ secrets.ECOWITT_TS_MAC }}
+        run: python backend/aeolus_ecowitt.py
+      - name: Publish observations
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/aeolus/tor-sapienza.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update AEOLUS Tor Sapienza observations"
+          git pull --rebase origin main
+          git push origin HEAD:main
