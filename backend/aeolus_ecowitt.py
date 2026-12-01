@@ -28,6 +28,19 @@ def main():
             raise ValueError("API rejected request")
         data = payload["data"]
         print("API accepted request; data type:", type(data).__name__)
+        if isinstance(data, list):
+            print("Observation list length:", len(data))
+            if not data:
+                raise SystemExit("Ecowitt returned no observations; check station connectivity and MAC")
+            merged = {}
+            for entry in data:
+                if isinstance(entry, dict):
+                    for group in {g for g,k in FIELDS.values()}:
+                        if isinstance(entry.get(group), dict):
+                            merged.setdefault(group, {}).update(entry[group])
+            data = merged
+        if not isinstance(data, dict):
+            raise SystemExit("Unsupported observation format")
         if isinstance(data, dict):
             print("Recognized groups:", ", ".join(sorted(set(data) & {g for g,k in FIELDS.values()})))
         values = {}
