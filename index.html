@@ -311,6 +311,10 @@ body{
 #niKovalenWelcome .niKCursor{display:inline-block;width:.55em;color:#59eaff;animation:niKCursorBlink .55s steps(1) infinite}
 @keyframes niKCursorBlink{50%{opacity:0}}
 #niKovalenWelcome .niKParticles{z-index:1}#niKovalenWelcome .niKBody,#niKovalenWelcome .niKTitle,#niKovalenWelcome .niKMessage{z-index:2}#niKovalenWelcome .niKSkip{z-index:3}
+
+.tactical-btn.efesto-btn{border-color:#ff943e;color:#ffc17b;background:linear-gradient(110deg,#30150c,#54240e,#30150c);box-shadow:0 0 7px #ff782b66}
+.tactical-btn.poseidone-btn{border-color:#48dfe9;color:#d4ffff;background:linear-gradient(110deg,#06243e,#096075,#06243e);box-shadow:0 0 7px #38dce966}
+.tactical-btn.efesto-btn.active,.tactical-btn.poseidone-btn.active{border-color:#fff;box-shadow:0 0 10px currentColor}
 </style>
 </head>
 <body>
@@ -392,6 +396,9 @@ body{
   🌋 Earthquake Tracker
  </button>
  <button class="tactical-btn" type="button" onclick="switchTracker('aeolus.html',this)">◉ A.E.O.L.U.S. <small style="display:block;font-size:9px">Stazioni</small></button>
+
+ <button class="tactical-btn efesto-btn" type="button" title="E.F.E.S.T.O. — anomalie termiche, vento e raffiche" onclick="switchTracker('https://efesto.nowcasting-italia.com/',this)">🔥 E.F.E.S.T.O.</button>
+ <button class="tactical-btn poseidone-btn" type="button" title="P.O.S.E.I.D.O.N.E. — condizioni marine" onclick="switchTracker('https://poseidone.nowcasting-italia.com/',this)">🌊 P.O.S.E.I.D.O.N.E.</button>
 </nav>
 <div class="viewscreen-container">
  <iframe id="viewscreen-iframe"
