@@ -11,6 +11,8 @@ on:
       - 'backend/requirements-sinottica.txt'
       - '.github/workflows/ni-sinottica.yml'
   workflow_dispatch:
+  repository_dispatch:
+    types: [ni-sinottica]
   schedule:
     - cron: '17 2,8,14,20 * * *'
 permissions:
