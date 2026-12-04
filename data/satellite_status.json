@@ -1,19 +1,19 @@
 {
-  "checked_utc": "2026-12-04T09:59:05.820342+00:00",
+  "checked_utc": "2026-12-04T18:57:13.875530+00:00",
   "source": "https://view.eumetsat.int/geoserver/wms",
   "products": {
     "rgb": {
       "layer": "mtg_fd:rgb_geocolour",
       "state": "green",
-      "latest_utc": "2026-12-04T09:30:00+00:00",
-      "age_minutes": 29,
+      "latest_utc": "2026-12-04T18:30:00+00:00",
+      "age_minutes": 27,
       "reason": "Latest advertised imagery within 60 min"
     },
     "water_vapour": {
       "layer": "msg_fes:rgb_airmass",
       "state": "green",
-      "latest_utc": "2026-12-04T09:30:00+00:00",
-      "age_minutes": 29,
+      "latest_utc": "2026-12-04T18:30:00+00:00",
+      "age_minutes": 27,
       "reason": "Latest advertised imagery within 60 min"
     }
   }
