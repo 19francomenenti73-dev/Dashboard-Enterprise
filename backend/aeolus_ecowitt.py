@@ -54,7 +54,7 @@ def main():
                     continue
                 # Normalize only recognized source units; metric values remain unchanged.
                 source_unit = unit.strip().lower().replace(" ", "")
-                if name == "temperature" and source_unit in ("°f", "℉", "f"):
+                if name == "temperature" and source_unit in ("°f", "ºf", "℉", "f"):
                     value, unit = round((value - 32) * 5 / 9, 1), "°C"
                 elif name == "wind" and source_unit == "mph":
                     value, unit = round(value * 1.609344, 2), "km/h"
