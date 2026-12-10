@@ -52,6 +52,16 @@ def main():
                 unit = str(item.get("unit",""))
                 if not __import__("math").isfinite(value) or stamp <= 0:
                     continue
+                # Normalize only recognized source units; metric values remain unchanged.
+                source_unit = unit.strip().lower().replace(" ", "")
+                if name == "temperature" and source_unit in ("°f", "℉", "f"):
+                    value, unit = round((value - 32) * 5 / 9, 1), "°C"
+                elif name == "wind" and source_unit == "mph":
+                    value, unit = round(value * 1.609344, 2), "km/h"
+                elif name == "pressure" and source_unit == "inhg":
+                    value, unit = round(value * 33.8638866667, 1), "hPa"
+                elif name == "rain" and source_unit in ("in/hr", "in/h", "in/hour"):
+                    value, unit = round(value * 25.4, 2), "mm/h"
                 values[name] = {"value":value,"time":stamp,"unit":unit}
             except (KeyError,ValueError,TypeError):
                 continue
