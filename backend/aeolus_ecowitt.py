@@ -12,6 +12,9 @@ FIELDS = {
     "uv": ("solar_and_uvi", "uvi"),
 }
 def main():
+    station = os.environ.get('AEOLUS_STATION', 'tor-sapienza')
+    if station not in ('tor-sapienza', 'centocelle'):
+        raise SystemExit('Unknown station')
     params = {k: os.environ[v] for k,v in {
         "application_key":"ECOWITT_TS_APPLICATION_KEY",
         "api_key":"ECOWITT_TS_API_KEY","mac":"ECOWITT_TS_MAC"}.items()}
@@ -67,9 +70,9 @@ def main():
                 continue
         if not values:
             raise ValueError("No usable observations")
-        path = Path("data/aeolus/tor-sapienza.json")
+        path = Path("data/aeolus") / (station + ".json")
         path.parent.mkdir(parents=True,exist_ok=True)
-        path.write_text(json.dumps({"station":"tor-sapienza","observations":values,"retrieved_at":int(time.time())},allow_nan=False),encoding="utf-8")
+        path.write_text(json.dumps({"station":station,"observations":values,"retrieved_at":int(time.time())},allow_nan=False),encoding="utf-8")
     except urllib.error.HTTPError as exc:
         raise SystemExit(f"Ecowitt HTTP status: {exc.code}") from None
     except Exception as exc:
