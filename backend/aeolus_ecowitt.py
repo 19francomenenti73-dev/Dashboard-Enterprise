@@ -8,6 +8,7 @@ FIELDS = {
     "wind": ("wind", "wind_speed"),
     "direction": ("wind", "wind_direction"),
     "rain": ("rainfall", "rain_rate"),
+    "rain_daily": ("rainfall", "daily"),
     "solar": ("solar_and_uvi", "solar"),
     "uv": ("solar_and_uvi", "uvi"),
 }
@@ -65,6 +66,8 @@ def main():
                     value, unit = round(value * 33.8638866667, 1), "hPa"
                 elif name == "rain" and source_unit in ("in/hr", "in/h", "in/hour"):
                     value, unit = round(value * 25.4, 2), "mm/h"
+                if name == "rain_daily" and source_unit in ("in", "inch", "inches"):
+                    value, unit = round(value * 25.4, 2), "mm"
                 values[name] = {"value":value,"time":stamp,"unit":unit}
             except (KeyError,ValueError,TypeError):
                 continue
