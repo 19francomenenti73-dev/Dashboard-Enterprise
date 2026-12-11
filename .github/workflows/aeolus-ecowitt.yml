@@ -23,12 +23,21 @@ jobs:
           ECOWITT_TS_APPLICATION_KEY: ${{ secrets.ECOWITT_TS_APPLICATION_KEY }}
           ECOWITT_TS_MAC: ${{ secrets.ECOWITT_TS_MAC }}
         run: python backend/aeolus_ecowitt.py
+      - name: Acquire Centocelle observations
+        continue-on-error: true
+        env:
+          AEOLUS_STATION: centocelle
+          ECOWITT_TS_API_KEY: ${{ secrets.ECOWITT_CENTOCELLE_API_KEY }}
+          ECOWITT_TS_APPLICATION_KEY: ${{ secrets.ECOWITT_CENTOCELLE_APP_KEY }}
+          ECOWITT_TS_MAC: 'BC:FF:4D:0F:E3:19'
+        run: python backend/aeolus_ecowitt.py
       - name: Publish observations
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/aeolus/tor-sapienza.json
+          if [ -f data/aeolus/centocelle.json ]; then git add data/aeolus/centocelle.json; fi
           git diff --cached --quiet && exit 0
-          git commit -m "Update AEOLUS Tor Sapienza observations"
+          git commit -m "Update AEOLUS station observations"
           git pull --rebase origin main
           git push origin HEAD:main
