@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-12T20:44:50.544836+00:00",
+  "checked_utc": "2026-12-13T19:56:37.508742+00:00",
   "source": "https://radar-backup.meteogate.eu/",
   "purpose": "catalog structure only",
   "product_verified": false,
@@ -233,6 +233,6 @@
     ]
   },
   "dbzh_europe": {
-    "error": "ValueError: Response too large"
+    "error": "HTTPError: HTTP Error 504: Gateway Time-out"
   }
 }
